@@ -1,70 +1,61 @@
 # Slate
 
-A rich-text editor that keeps formatting close to the text you're working on.
+A calm rich-text workspace with multi-document local persistence, slash commands, Markdown/JSON import & export, and real-time Yjs collaboration.
 
-[Open the editor](https://relay-hacks16.vercel.app) · [Architecture](docs/architecture.md) · [Editor-engine decision](docs/adr/0001-editor-engine.md)
+[Open the editor](https://relay-blue-nine.vercel.app/) · [Architecture](docs/architecture.md) · [Editor-engine decision](docs/adr/0001-editor-engine.md) · [Roadmap](docs/roadmap.md)
 
 ![Slate editor with selected bold text and its contextual formatting toolbar](docs/images/demo.jpg)
 
-Selecting text reveals inline controls; the captured phrase has bold formatting applied. This screenshot predates local autosave; current save status appears in the footer.
+Selecting text reveals inline controls close to the text you're working on. The workspace adds multi-document switching, slash commands, a `Cmd/Ctrl+K` command palette, word/character counts, and live Yjs collaboration on top of the same quiet canvas.
 
-## Local autosave and recovery
+## What's implemented
 
-The workspace has light and dark themes and a collapsible sidebar. Document
-switching and sharing are not available. The current document is saved in this browser after a short pause in typing and
-restored on refresh. This is local storage, not cloud sync. Clearing site data
-removes it, and each browser and site address has its own copy. Real-time
-collaboration and server storage are still planned.
-
-The footer shows the actual save state. If storage is unavailable, a write fails,
-or saved data cannot be restored, a recovery notice offers a draft download.
-Unreadable records are left untouched. Another tab changing the saved record
-stops autosave; download the current draft before reloading. The title is saved
-with the document but remains a static heading in this phase.
-
-## The problem
-
-Editing a document involves switching between writing, selecting text, and finding the right formatting command. Slate explores an interface where block controls stay above the document and inline controls appear with the selection.
-
-The current implementation is a single-user editor with browser-local persistence. Document review and collaboration are future milestones.
+- **Multi-document local workspace & recovery:** Create, rename, search, duplicate, and delete browser-local documents with automatic migration from legacy v1 storage (`slate.document.v1` → `slate.workspace.v2`). Editable document titles update the breadcrumb and sidebar live. Failed writes, storage unavailability, unreadable records, and cross-tab conflicts surface an inline recovery notice with retry and draft/raw-data download actions.
+- **Markdown & JSON serialization:** Export the active document as `.md` or structured `.json`, and import `.md`, `.markdown`, or `.json` files (validated against Slate's ProseMirror schema with unsafe link protocols stripped). Live word and character counts sit alongside save/sync status in the footer.
+- **Slash command menu (`/`) & `Cmd/Ctrl+K` command palette:** Type `/` at the start of a line or after whitespace to filter and insert headings (`H1`–`H3`), paragraphs, bullet/ordered lists, blockquotes, code blocks, or horizontal rules via keyboard or click. Press `Cmd/Ctrl+K` (or click **Commands** in the footer) to jump between documents, create a new document, toggle light/dark themes, export Markdown/JSON, or open Collaboration.
+- **Real-time Yjs collaboration:** Start or join a collaboration room from the header **Collaborate** popover (or open a `?room=<id>` link). Edits and document titles (`Y.Map('meta')`) converge via Yjs CRDT with live peer presence badges and editable display names. Cross-tab sync works out of the box via `BroadcastChannel`, and cross-device sync is supported when configured with `?ws=wss://...` or `NEXT_PUBLIC_SLATE_WS_URL`.
 
 ## Try it in one minute
 
-1. Open the editor and write a heading followed by a paragraph.
-2. Select a phrase to reveal the contextual toolbar. Apply bold or add a link.
-3. Turn another paragraph into a list or quote, then try undo and redo.
-4. Switch themes and collapse the sidebar to compare the writing space.
-
-Wait for **Saved locally**, then refresh to check that your document returns. Storage belongs to this browser and site address.
+1. Open [Slate](https://relay-blue-nine.vercel.app/), click the title to rename the document, and type `/` on a new line to insert a heading, list, quote, or code block.
+2. Select a phrase to reveal the contextual toolbar and apply bold, italic, code, or a link.
+3. Press `Cmd/Ctrl+K` to jump across documents, toggle light/dark themes, or export `.md` / `.json`.
+4. Click **Collaborate → Start collaboration room**, copy the `?room=` link, and open it in a second browser tab to see live Yjs CRDT convergence and peer presence badges.
 
 ## Engineering work in this repository
 
-The project implements the workspace, document canvas, formatting controls, selection-state integration, and editor behavior tests. Tiptap and ProseMirror supply the editing engine, document model, transactions, and history.
-
-That boundary matters: the custom work is the interaction and integration layer around the engine. Storage and synchronization are separate responsibilities.
+The project implements the workspace shell, multi-document persistence and v1→v2 migration, Markdown/JSON serialization, formatting and slash-command controls, `Cmd/Ctrl+K` quick switcher, custom Yjs sync/awareness provider, and automated Vitest suites. Tiptap, ProseMirror, and Yjs supply the editing engine, document model, and CRDT primitives.
 
 ## Architecture
 
 ```text
-Next.js application
-  └─ Workspace and document canvas
+Next.js application (apps/web)
+  └─ Workspace shell, sidebar switcher, Cmd/Ctrl+K palette & header
+       ├─ Documents feature
+       │    ├─ Multi-doc workspace store (v2 + v1 migration) & recovery
+       │    └─ Bidirectional Markdown & JSON serialization + stats
+       ├─ Collaboration feature
+       │    ├─ Yjs binary sync/awareness protocol & SlateCollabProvider
+       │    └─ BroadcastChannel (cross-tab) + optional WebSocket transport
        └─ Editor feature
-            ├─ React formatting controls
-            ├─ Tiptap lifecycle, extensions and commands
-            └─ ProseMirror document, selection and history
+            ├─ Block toolbar, selection BubbleMenu & floating `/` SlashMenu
+            ├─ Tiptap lifecycle, schema extensions & Collaboration binding
+            └─ ProseMirror document, selection and history (local or Yjs)
 ```
 
-The web app lives in `apps/web`; shared TypeScript configuration lives in `packages/config`. Feature directories separate the workspace shell from the document canvas and editor. There is no backend service in the current implementation.
+The web app lives in `apps/web`; shared TypeScript configuration lives in `packages/config`. Feature directories separate workspace chrome, local document storage, collaboration transport, and editor interactions.
 
 ## Key decisions and tradeoffs
 
-- **Use an established editing engine.** Tiptap avoids implementing browser selection, clipboard behavior, and history from scratch. In exchange, extensions and dependency updates need compatibility checks.
-- **Keep persistence separate from the editor instance.** The documents feature validates and stores a versioned record while Tiptap owns live content. Unsupported records remain untouched; future schema changes require explicit migration tests.
-- **Test editor behavior, then check browser interaction separately.** Automated tests cover content, formatting, links, selection state, and history. Native selection and focus still need real-browser validation.
+- **Use an established editing engine and CRDT.** Tiptap and Yjs avoid reimplementing selection, clipboard handling, history, and concurrent text merging from scratch. In collaboration mode, StarterKit's local `undoRedo` is disabled so `@tiptap/extension-collaboration` owns undo/redo without plugin conflicts.
+- **Keep persistence separate from the editor instance.** The documents feature validates every imported or restored record against the active ProseMirror schema before mounting content. Unreadable records remain untouched so users can recover raw bytes.
+- **Zero-backend local-first defaults with optional relay.** Browser-local multi-document storage and `BroadcastChannel` collaboration require no external server to run locally or on static hosting, while the standard Yjs binary protocol allows connecting any `y-websocket`-compatible relay via `NEXT_PUBLIC_SLATE_WS_URL` or `?ws=`.
 
 ## Current limits
 
-Document switching, sharing, cloud storage, and real-time collaboration are not available. Browser-local storage is not a backup: clearing site data removes it, quota restrictions can prevent saving, and lifecycle saves are best-effort. Cross-tab checks detect common conflicts but do not provide locking or merging.
+- Browser-local storage is per-browser and per-origin, not a cloud backup: clearing site data removes local documents, and storage quotas still apply.
+- Cross-tab collaboration syncs immediately without a backend; cross-device collaboration requires supplying a `y-websocket`-compatible relay URL (`NEXT_PUBLIC_SLATE_WS_URL` or `?ws=`).
+- Server-side accounts, permissions, inline comments, and document version history remain future milestones.
 
 ## Run locally
 
@@ -76,9 +67,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open [localhost:3000](http://localhost:3000). No environment variables or external
-services are needed. Add configuration names to `.env.example` when they are
-introduced, and keep populated `.env` files out of Git.
+Open [localhost:3000](http://localhost:3000). No environment variables or external services are required. To connect a remote Yjs WebSocket relay by default, set `NEXT_PUBLIC_SLATE_WS_URL` (see `.env.example`) and keep populated `.env` files out of Git.
 
 | Command             | Purpose                                       |
 | ------------------- | --------------------------------------------- |
@@ -92,25 +81,19 @@ introduced, and keep populated `.env` files out of Git.
 | `pnpm test`         | Run Vitest tests                              |
 | `pnpm build`        | Create a production build                     |
 
-The Makefile provides the same checks. Tests cover editor content, formatting,
-selection state, links, undo/redo, and local save/recovery behavior. Browser checks are also needed for native
-selection, keyboard focus, and layout; jsdom cannot reproduce those fully.
+The Makefile provides the same checks. Automated tests cover editor content, formatting, links, selection state, slash commands, multi-document CRUD and v1→v2 migration, local save recovery, Markdown/JSON round-trips, and two-peer Yjs CRDT convergence & awareness.
 
 ## Repository
 
 ```text
 apps/web/           Next.js application
   src/app/          Routes and root layout
-  src/features/     Workspace, document canvas, and editor
+  src/features/     Workspaces, documents, collaboration, and editor
   src/styles/       Tokens and global styles
 packages/config/    Shared TypeScript settings
 docs/               Architecture, design, roadmap, and decisions
 .github/workflows/  Frontend CI
 ```
-
-The frontend uses React, TypeScript, and Tiptap over ProseMirror. A pnpm workspace
-keeps the web application separate from shared configuration. Future service
-code will be added when it is needed; there are no backend services yet.
 
 ## Documentation
 

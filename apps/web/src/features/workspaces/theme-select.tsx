@@ -1,18 +1,29 @@
+'use client';
+
 import { ChevronDown, Sun } from 'lucide-react';
 import { useState } from 'react';
 
 import styles from './workspace-shell.module.css';
 
-type Theme = 'system' | 'light' | 'dark';
+export type Theme = 'system' | 'light' | 'dark';
 
-export function ThemeSelect() {
-  const [theme, setTheme] = useState<Theme>('system');
+type ThemeSelectProps = {
+  theme?: Theme;
+  onChangeTheme?: (next: Theme) => void;
+};
+
+export function ThemeSelect({ theme, onChangeTheme }: ThemeSelectProps) {
+  const [internalTheme, setInternalTheme] = useState<Theme>('system');
+  const currentTheme = theme ?? internalTheme;
 
   function changeTheme(value: string) {
     if (value !== 'system' && value !== 'light' && value !== 'dark') return;
-
-    document.documentElement.dataset.theme = value;
-    setTheme(value);
+    if (onChangeTheme) {
+      onChangeTheme(value);
+    } else {
+      document.documentElement.dataset.theme = value;
+      setInternalTheme(value);
+    }
   }
 
   return (
@@ -21,7 +32,7 @@ export function ThemeSelect() {
       <span className={styles.themeLabel}>Appearance</span>
       <select
         aria-label="Appearance"
-        value={theme}
+        value={currentTheme}
         onChange={(event) => changeTheme(event.target.value)}
       >
         <option value="system">System</option>

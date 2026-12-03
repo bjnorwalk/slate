@@ -3,6 +3,10 @@ import type { Schema } from '@tiptap/pm/model';
 
 export const DOCUMENT_STORAGE_KEY = 'slate.document.v1';
 export const DEFAULT_DOCUMENT_TITLE = 'Untitled document';
+export const EMPTY_DOCUMENT_CONTENT: JSONContent = {
+  type: 'doc',
+  content: [{ type: 'paragraph' }],
+};
 
 export type LocalDocument = {
   version: 1;
@@ -11,7 +15,13 @@ export type LocalDocument = {
   content: JSONContent;
 };
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+export function normalizeDocumentTitle(title: string): string {
+  const trimmed = title.replace(/\s+/g, ' ').trim();
+  if (!trimmed) return DEFAULT_DOCUMENT_TITLE;
+  return trimmed.slice(0, 1000);
+}
+
+export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
@@ -64,24 +74,16 @@ function checkContentShape(value: unknown, schema: Schema, depth = 0): void {
   }
 }
 
-export function readLocalDocument(raw: string, schema: Schema): LocalDocument {
-  const value: unknown = JSON.parse(raw);
-  if (
-    !isRecord(value) ||
-    value.version !== 1 ||
-    typeof value.title !== 'string' ||
-    !value.title.trim() ||
-    value.title.length > 1000 ||
-    typeof value.updatedAt !== 'string' ||
-    !Number.isFinite(Date.parse(value.updatedAt)) ||
-    !isRecord(value.content) ||
-    value.content.type !== 'doc'
-  ) {
-    throw new Error('Unsupported local document record');
+export function validateDocumentContent(
+  content: unknown,
+  schema: Schema,
+): JSONContent {
+  if (!isRecord(content) || content.type !== 'doc') {
+    throw new Error('Invalid document content');
   }
 
-  checkContentShape(value.content, schema);
-  const doc = schema.nodeFromJSON(value.content);
+  checkContentShape(content, schema);
+  const doc = schema.nodeFromJSON(content);
   doc.check();
   doc.descendants((node) => {
     if (node.type.name === 'heading' && ![1, 2, 3].includes(node.attrs.level)) {
@@ -99,10 +101,29 @@ export function readLocalDocument(raw: string, schema: Schema): LocalDocument {
     }
   });
 
+  return doc.toJSON();
+}
+
+export function readLocalDocument(raw: string, schema: Schema): LocalDocument {
+  const value: unknown = JSON.parse(raw);
+  if (
+    !isRecord(value) ||
+    value.version !== 1 ||
+    typeof value.title !== 'string' ||
+    !value.title.trim() ||
+    value.title.length > 1000 ||
+    typeof value.updatedAt !== 'string' ||
+    !Number.isFinite(Date.parse(value.updatedAt)) ||
+    !isRecord(value.content) ||
+    value.content.type !== 'doc'
+  ) {
+    throw new Error('Unsupported local document record');
+  }
+
   return {
     version: 1,
     title: value.title,
     updatedAt: value.updatedAt,
-    content: doc.toJSON(),
+    content: validateDocumentContent(value.content, schema),
   };
 }

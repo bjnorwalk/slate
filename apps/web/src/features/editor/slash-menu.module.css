@@ -1,0 +1,100 @@
+.menu {
+  position: fixed;
+  z-index: var(--layer-popover);
+  width: min(17.5rem, calc(100vw - var(--space-6)));
+  max-height: 19rem;
+  overflow-y: auto;
+  padding: var(--space-1);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-control);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-popover);
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  font-size: var(--text-small);
+  line-height: 1.4;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-1) var(--space-2) var(--space-2);
+  color: var(--text-secondary);
+  font-size: var(--text-caption);
+}
+
+.list {
+  display: grid;
+  gap: 2px;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-2);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+
+.item:hover,
+.item[aria-selected='true'] {
+  background: var(--surface-selected);
+}
+
+.itemIcon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-control);
+  background: var(--surface-document);
+  color: var(--text-secondary);
+}
+
+.item[aria-selected='true'] .itemIcon {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.itemIcon svg {
+  width: 1rem;
+  height: 1rem;
+  stroke-width: 1.7;
+}
+
+.itemBody {
+  display: grid;
+  min-width: 0;
+}
+
+.itemLabel {
+  color: var(--text-primary);
+  font-size: var(--text-small);
+  font-weight: 500;
+}
+
+.itemDescription {
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-size: var(--text-caption);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.empty {
+  padding: var(--space-3) var(--space-2);
+  color: var(--text-secondary);
+  font-size: var(--text-caption);
+  text-align: center;
+}

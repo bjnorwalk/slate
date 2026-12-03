@@ -1,5 +1,7 @@
 'use client';
 
+import { useCollab } from '../collaboration/collab-provider';
+
 import { useDocumentActions, useDocumentState } from './document-provider';
 import styles from './save-status.module.css';
 
@@ -34,6 +36,29 @@ function download(raw: string, name: string) {
 
 export function SaveStatus() {
   const { save } = useDocumentState();
+  const collab = useCollab();
+
+  if (collab.isActive) {
+    const peerCount = Math.max(1, collab.peers.length);
+    const label =
+      collab.status === 'connected'
+        ? `Synced · ${peerCount} ${peerCount === 1 ? 'peer' : 'peers'}`
+        : collab.status === 'connecting'
+          ? 'Connecting to room…'
+          : 'Reconnecting…';
+    const transportHint =
+      collab.transportMode === 'hybrid'
+        ? 'Real-time Yjs sync over cross-tab BroadcastChannel and WebSocket.'
+        : collab.transportMode === 'websocket'
+          ? 'Real-time Yjs sync over WebSocket.'
+          : 'Real-time Yjs sync across browser tabs in this room.';
+    return (
+      <span role="status" title={transportHint}>
+        {label}
+      </span>
+    );
+  }
+
   return (
     <span
       role="status"
@@ -47,7 +72,8 @@ export function SaveStatus() {
 export function SaveRecovery() {
   const { save } = useDocumentState();
   const actions = useDocumentActions();
-  if (save.kind !== 'error') return null;
+  const collab = useCollab();
+  if (collab.isActive || save.kind !== 'error') return null;
   return (
     <aside className={styles.notice} aria-label="Document recovery">
       <p role="alert">{reasons[save.reason]}</p>
