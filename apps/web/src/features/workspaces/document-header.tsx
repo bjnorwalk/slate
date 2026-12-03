@@ -1,5 +1,9 @@
-import { PanelLeftClose, PanelLeftOpen, Upload } from 'lucide-react';
+'use client';
 
+import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+
+import { CollabPopover } from '../collaboration/collab-popover';
+import { useCollab } from '../collaboration/collab-provider';
 import { DocumentTitle } from '../documents/document-provider';
 
 import styles from './workspace-shell.module.css';
@@ -7,12 +11,17 @@ import styles from './workspace-shell.module.css';
 type DocumentHeaderProps = {
   sidebarCollapsed: boolean;
   onToggleSidebar: () => void;
+  collabOpen: boolean;
+  onCollabOpenChange: (open: boolean) => void;
 };
 
 export function DocumentHeader({
   sidebarCollapsed,
   onToggleSidebar,
+  collabOpen,
+  onCollabOpenChange,
 }: DocumentHeaderProps) {
+  const collab = useCollab();
   const SidebarIcon = sidebarCollapsed ? PanelLeftOpen : PanelLeftClose;
 
   return (
@@ -29,7 +38,9 @@ export function DocumentHeader({
       </button>
       <div className={styles.headerDivider} aria-hidden="true" />
       <div className={styles.breadcrumb} aria-label="Current document">
-        <span className={styles.breadcrumbParent}>Documents</span>
+        <span className={styles.breadcrumbParent}>
+          {collab.isActive ? `Room ${collab.roomId}` : 'Documents'}
+        </span>
         <span className={styles.breadcrumbSeparator} aria-hidden="true">
           /
         </span>
@@ -38,24 +49,7 @@ export function DocumentHeader({
         </span>
       </div>
       <div className={styles.headerActions}>
-        <button
-          type="button"
-          className={styles.shareButton}
-          disabled
-          title="Sharing is not available yet"
-          aria-label="Share (not available yet)"
-        >
-          <Upload aria-hidden="true" />
-          <span>Share</span>
-        </button>
-        <span
-          className={styles.avatar}
-          role="img"
-          aria-label="User placeholder"
-          title="User placeholder"
-        >
-          U
-        </span>
+        <CollabPopover open={collabOpen} onOpenChange={onCollabOpenChange} />
       </div>
     </header>
   );

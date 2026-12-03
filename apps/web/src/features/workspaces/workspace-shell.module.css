@@ -33,7 +33,7 @@
   flex-direction: column;
   min-height: 0;
   padding: var(--space-6) var(--space-3) var(--space-3);
-  overflow-y: auto;
+  overflow: hidden;
   border-right: 1px solid var(--border-subtle);
   background: var(--surface-sidebar);
 }
@@ -63,72 +63,150 @@
 }
 
 .workspaceLabel {
-  margin-block: var(--space-8) var(--space-5);
+  margin-block: var(--space-4) var(--space-4);
   color: var(--text-secondary);
   font-size: var(--text-small);
 }
 
-.navigation {
-  display: grid;
-  gap: var(--space-1);
-}
-
-.navigationItem,
-.sampleDocument {
+.collabBanner {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-3);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-control);
+  background: var(--surface-selected);
+  color: var(--text-primary);
+  font-size: var(--text-caption);
+  text-align: left;
+  cursor: pointer;
+}
+
+.collabBanner svg {
+  flex-shrink: 0;
+  width: 1rem;
+  height: 1rem;
+  color: var(--accent);
+  stroke-width: 1.7;
+}
+
+.collabBannerText {
+  display: grid;
+  min-width: 0;
+}
+
+.collabBannerText strong {
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.collabBannerText span {
+  color: var(--text-secondary);
+}
+
+.sidebarActions {
+  display: grid;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.newDocButton {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   width: 100%;
   min-height: var(--control-height);
   padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-control);
+  background: var(--surface-document);
+  color: var(--text-primary);
+  font-size: var(--text-small);
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+
+.newDocButton:hover {
+  background: var(--surface-hover);
+}
+
+.newDocButton svg {
+  flex-shrink: 0;
+  width: 1rem;
+  height: 1rem;
+  color: var(--accent);
+  stroke-width: 1.7;
+}
+
+.searchField {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.searchIcon {
+  position: absolute;
+  left: var(--space-3);
+  width: 0.9375rem;
+  height: 0.9375rem;
+  color: var(--text-secondary);
+  stroke-width: 1.6;
+  pointer-events: none;
+}
+
+.searchInput {
+  width: 100%;
+  min-width: 0;
+  height: 2rem;
+  padding: 0 var(--space-6) 0 2rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: var(--text-small);
+}
+
+.searchInput::placeholder {
+  color: var(--text-disabled);
+}
+
+.clearSearchButton {
+  position: absolute;
+  right: var(--space-1);
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
   border: 0;
   border-radius: var(--radius-control);
   background: transparent;
   color: var(--text-secondary);
-  font-size: var(--text-ui);
-  line-height: 1.4;
-  text-align: left;
-  text-decoration: none;
+  cursor: pointer;
 }
 
-.navigationItem svg,
-.sampleDocument svg,
-.themeControl > svg,
-.iconButton svg,
-.shareButton svg {
-  flex-shrink: 0;
-  width: var(--icon-size);
-  height: var(--icon-size);
-  stroke-width: 1.6;
-}
-
-.navigationItem[aria-current='page'] {
-  background: var(--surface-selected);
+.clearSearchButton:hover {
+  background: var(--surface-hover);
   color: var(--text-primary);
 }
 
-.iconButton,
-.themeControl {
-  transition: background-color var(--duration-fast) var(--ease-standard);
+.clearSearchButton svg {
+  width: 0.875rem;
+  height: 0.875rem;
 }
 
-.navigationItem:not(:disabled):hover,
-.iconButton:hover,
-.themeControl:hover {
-  background: var(--surface-hover);
-}
-
-.navigationItem:not(:disabled):active,
-.iconButton:active {
-  background: var(--surface-selected);
-}
-
-.navigationItem:disabled {
-  color: var(--text-disabled);
-}
-
-.recentDocuments {
-  margin-top: var(--space-9);
+.documentsSection {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
 }
 
 .sectionHeading {
@@ -136,7 +214,7 @@
   align-items: baseline;
   justify-content: space-between;
   padding-inline: var(--space-3);
-  margin-bottom: var(--space-3);
+  margin-bottom: var(--space-2);
   color: var(--text-secondary);
 }
 
@@ -148,24 +226,228 @@
 
 .sectionHeading span {
   font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.emptyList {
+  padding: var(--space-3);
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-caption);
 }
 
 .documentList {
-  display: grid;
-  gap: var(--space-1);
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 0;
   padding: 0;
   margin: 0;
+  overflow-y: auto;
   list-style: none;
 }
 
-.sampleDocument {
+.documentItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  border-radius: var(--radius-control);
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+
+.documentItem:hover {
+  background: var(--surface-hover);
+}
+
+.documentItem[data-active='true'] {
+  background: var(--surface-selected);
+}
+
+.documentButton {
+  display: flex;
+  flex: 1;
+  align-items: flex-start;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
   color: var(--text-secondary);
+  font-size: var(--text-small);
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+}
+
+.documentItem[data-active='true'] .documentButton {
+  color: var(--text-primary);
+}
+
+.documentButton svg {
+  flex-shrink: 0;
+  width: 0.9375rem;
+  height: 0.9375rem;
+  margin-top: 2px;
+  stroke-width: 1.6;
+}
+
+.documentMeta {
+  display: grid;
+  min-width: 0;
+}
+
+.documentName {
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.documentPreview {
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-size: var(--text-caption);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.documentRowActions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  padding-right: var(--space-1);
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease-standard);
+}
+
+.documentItem:hover .documentRowActions,
+.documentItem:focus-within .documentRowActions,
+.documentItem[data-active='true'] .documentRowActions {
+  opacity: 1;
+}
+
+.rowIconButton {
+  display: grid;
+  place-items: center;
+  width: 1.625rem;
+  height: 1.625rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.rowIconButton:hover {
+  background: var(--surface-document);
+  color: var(--text-primary);
+}
+
+.rowIconButton svg {
+  width: 0.875rem;
+  height: 0.875rem;
+  stroke-width: 1.6;
+}
+
+.renameInput {
+  width: 100%;
+  min-width: 0;
+  height: 2rem;
+  padding-inline: var(--space-2);
+  margin: var(--space-1);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-control);
+  background: var(--surface-document);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: var(--text-small);
+}
+
+.importAlert {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  margin-top: var(--space-2);
+  border-left: 2px solid var(--accent);
+  border-radius: var(--radius-control);
+  background: var(--surface-document);
+  color: var(--text-primary);
+  font-size: var(--text-caption);
+  line-height: 1.4;
 }
 
 .sidebarFooter {
+  display: grid;
+  gap: var(--space-2);
   padding-top: var(--space-3);
-  margin-top: auto;
+  margin-top: var(--space-3);
   border-top: 1px solid var(--border-subtle);
+}
+
+.transferActions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-1);
+}
+
+.transferButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-height: 2rem;
+  padding-inline: var(--space-2);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: var(--text-caption);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+
+.transferButton:hover {
+  background: var(--surface-hover);
+  color: var(--text-primary);
+}
+
+.transferButton svg {
+  width: 0.875rem;
+  height: 0.875rem;
+  stroke-width: 1.6;
+}
+
+.hiddenFileInput {
+  display: none;
+}
+
+.themeControl > svg,
+.iconButton svg {
+  flex-shrink: 0;
+  width: var(--icon-size);
+  height: var(--icon-size);
+  stroke-width: 1.6;
+}
+
+.iconButton,
+.themeControl {
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+
+.iconButton:hover,
+.themeControl:hover {
+  background: var(--surface-hover);
+}
+
+.iconButton:active {
+  background: var(--surface-selected);
 }
 
 .themeControl {
@@ -256,32 +538,8 @@
   display: flex;
   flex-shrink: 0;
   align-items: center;
-  gap: var(--space-6);
+  gap: var(--space-3);
   margin-left: auto;
-}
-
-.shareButton {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: var(--control-height);
-  padding-inline: var(--space-3);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-control);
-  background: transparent;
-  color: var(--text-disabled);
-  font-size: var(--text-small);
-}
-
-.avatar {
-  display: grid;
-  place-items: center;
-  width: var(--space-8);
-  height: var(--space-8);
-  border-radius: var(--radius-round);
-  background: var(--surface-selected);
-  color: var(--text-secondary);
-  font-size: var(--text-small);
 }
 
 .documentArea {
@@ -314,11 +572,22 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  padding: 0;
+  padding: var(--space-1) var(--space-2);
+  margin-left: calc(-1 * var(--space-2));
   border: 0;
+  border-radius: var(--radius-control);
   background: transparent;
   color: var(--text-secondary);
   font-size: inherit;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+
+.commandHint:hover {
+  background: var(--surface-hover);
+  color: var(--text-primary);
 }
 
 .commandHint kbd {
@@ -326,6 +595,24 @@
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-control);
   font: inherit;
+}
+
+.statusRight {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.wordCount {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.statusDivider {
+  width: 1px;
+  height: 0.875rem;
+  background: var(--border-subtle);
 }
 
 @media (max-width: 47.99rem) {
@@ -339,48 +626,22 @@
   }
 
   .sidebar {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-4);
-    padding: var(--space-2) var(--space-4);
-    overflow: visible;
+    max-height: 45dvh;
+    padding: var(--space-3) var(--space-4);
+    overflow-y: auto;
     border-right: 0;
     border-bottom: 1px solid var(--border-subtle);
   }
 
   .workspaceIdentity,
-  .recentDocuments,
-  .themeLabel,
   .breadcrumbParent,
   .breadcrumbSeparator,
   .headerDivider {
     display: none;
   }
 
-  .navigation {
-    display: flex;
-    gap: var(--space-1);
-  }
-
-  .navigationItem {
-    width: auto;
-    gap: var(--space-2);
-    padding-inline: var(--space-2);
-    font-size: var(--text-small);
-  }
-
-  .sidebarFooter {
-    flex-shrink: 0;
-    padding: 0;
-    margin: 0;
-    border: 0;
-  }
-
-  .themeControl {
-    gap: var(--space-1);
-    width: 7rem;
-    padding-inline: var(--space-2);
+  .documentRowActions {
+    opacity: 1;
   }
 
   .documentHeader,
@@ -398,9 +659,9 @@
   }
 }
 
-@media (max-width: 23rem) {
-  .navigationItem:disabled,
-  .avatar {
+@media (max-width: 26rem) {
+  .wordCount,
+  .statusDivider {
     display: none;
   }
 }
